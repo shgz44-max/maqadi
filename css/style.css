@@ -33,6 +33,7 @@ article canvas{width:100%;height:172px;display:block}
 #goods.carts canvas{height:128px}
 article h3{font:400 22px/1.15 Lalezar,Tahoma,sans-serif;margin:6px 0 0}article p{margin:0 0 8px;font-size:16px}
 article button{margin-top:auto;font-size:18px;min-height:46px;padding:8px 6px;border-radius:13px;box-shadow:0 4px 0 #07573b}
+article .poor{background:#d9ccb0;color:#6b5648;box-shadow:0 4px 0 #b5a583}.no{animation:no .35s}@keyframes no{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}@media(prefers-reduced-motion:reduce){.no{animation:none}}
 button:disabled{background:#d9ccb0;color:#6b5648;box-shadow:none;cursor:default}button:disabled:active{transform:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:56px;border-top:2px dashed #d9c49a;text-align:start;font-weight:700}
 .row input[type=checkbox]{appearance:none;width:62px;height:34px;border-radius:17px;background:#cbbd9f;position:relative;margin:0;cursor:pointer;flex:none}

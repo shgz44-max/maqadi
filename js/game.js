@@ -9,12 +9,12 @@ function reset(){eng=Engine.create({positionIterations:10,velocityIterations:8})
 function save(){try{localStorage.maqadiSave=JSON.stringify({v:2,lost,b:B.filter(b=>b.isStatic).map(b=>[ITEMS.indexOf(b.k),Math.round(b.position.x*10)/10,Math.round(b.position.y*10)/10,Math.round(b.angle*1e4)/1e4])})}catch{}}
 function load(){try{const d=JSON.parse(localStorage.maqadiSave||'null');if(!d||!d.b.length)return;lost=d.v==2?Math.min(LIMIT-1,d.lost|0):0;for(const[i,x,y,a]of d.b){const k=ITEMS[i],b=body(k,x,y);Body.setAngle(b,a);Body.setStatic(b,true);b.hit=true;b.locked=-9;B.push(b);Composite.add(eng.world,b);score++;bill+=k.p;if(b.bounds.min.y<peak){peak=b.bounds.min.y;topX=Math.max(-90,Math.min(90,x))}}dropped=score;camY=Math.min(0,peak+90);hand.y=peak-185;zone=zoneOf()}catch{reset()}}
 // losing: everything breaks loose and tumbles, then the end screen opens
-function lose(){on=false;hook=null;ending=1.9;try{localStorage.removeItem('maqadiSave')}catch{}note('خلصت المحاولات!',2,true);snd(320,1,45,'sawtooth',.16);if(quake())shake=22;
+function lose(){on=false;hook=null;ending=1.9;try{localStorage.removeItem('maqadiSave')}catch{}note('خلصت المحاولات!',2,true);say('lose');snd(320,1,45,'sawtooth',.16);if(quake())shake=22;
 for(const b of B)if(b.isStatic&&b.position.y<camY+420){Body.setStatic(b,false);Body.setVelocity(b,{x:R(7,-7),y:-R(8,2)});Body.setAngularVelocity(b,R(.12,-.12));puff(b.position.x,b.position.y,8,[b.k.c,'#fff'],260,90)}}
 const quake=()=>!calm&&shop.shake;
 const body=(k,x,y)=>{const b=Bodies.rectangle(x,y,k.w,k.h,{friction:.95,frictionStatic:1.6,frictionAir:.002,restitution:0,density:.002,chamfer:{radius:k.r||4}});b.k=k;b.still=b.age=0;b.ax=b.ay=b.aa=0;return b};
 function drop(){if(!on||paused||!hook)return;const b=body(hook.k,hook.x,hook.y);Body.setVelocity(b,{x:hook.v*.04,y:0});Body.setInertia(b,b.inertia*2.2);B.push(b);Composite.add(eng.world,b);hook=null;wait=.7;dropped++;snd(520,.12,260)}
-function lock(b){const q=Math.round(b.angle/(PI/2))*PI/2;if(Math.abs(b.angle-q)<.3)Body.setAngle(b,q);Body.setStatic(b,true);b.locked=clock;score++;bill+=b.k.p;shop.coins+=b.k.p;keep();if(score>best){best=score;try{localStorage.maqadiBest=best}catch{}}if(score%10==0){note(`${cnt(score)}، يا وحش!`,2);for(const x of[-90,0,90])puff(x,b.position.y-60,34,['#ffd21f','#c8202f','#0f8a5f','#5b3fc4','#ff8fb8'],330,150)}save();puff(b.position.x,b.position.y,26,['#ffd21f','#0f8a5f','#fff',b.k.c],230);F.push({x:b.position.x,y:b.position.y-20,l:1.1,t:'+'+sar(b.k.p)});snd(660,.09,660,'square',.05);snd(500+Math.min(score,30)*12,.25,1000+Math.min(score,30)*16)}
+function lock(b){const q=Math.round(b.angle/(PI/2))*PI/2;if(Math.abs(b.angle-q)<.3)Body.setAngle(b,q);Body.setStatic(b,true);b.locked=clock;score++;bill+=b.k.p;shop.coins+=b.k.p;keep();if(score>best){best=score;try{localStorage.maqadiBest=best}catch{}}if(score%10==0){note(`${cnt(score)}، يا وحش!`,2);say('ten');for(const x of[-90,0,90])puff(x,b.position.y-60,34,['#ffd21f','#c8202f','#0f8a5f','#5b3fc4','#ff8fb8'],330,150)}save();puff(b.position.x,b.position.y,26,['#ffd21f','#0f8a5f','#fff',b.k.c],230);F.push({x:b.position.x,y:b.position.y-20,l:1.1,t:'+'+sar(b.k.p)});snd(660,.09,660,'square',.05);snd(500+Math.min(score,30)*12,.25,1000+Math.min(score,30)*16)}
 function jolt(d){const s=Math.min(1.15,.4+dropped*.016);if(quake())shake=9;snd(95,.22,45,'square',.13);puff(d<0?FX:RX,FLOOR,16,['#ffd21f','#8a6a58','#fff'],170,90);
 for(const b of B)if(!b.isStatic&&b.hit){Body.setVelocity(b,{x:b.velocity.x+d*R(1.9,1)*s,y:b.velocity.y-R(2.8,1.8)*s});Body.setAngularVelocity(b,b.angularVelocity+d*R(.03,.008)*s);puff(b.position.x,b.position.y+b.k.h/2,5,[b.k.c,'#f3dfb8'],110)}}
 // how far the hand swings: wide, but never past the edge of the screen
@@ -24,20 +24,20 @@ if(on){
  if(!hook){wait-=dt;if(wait<=0){let i;do i=R(ITEMS.length)|0;while(i==last);if(!dropped)i=0;last=i;hook={k:ITEMS[i],x:0,y:0,v:0};}}
  const w=Math.min(2.1,1.15+dropped*.02);phase+=w*dt;hand.y+=(peak-185-hand.y)*.1;hand.off+=((hook?0:95)-hand.off)*(hook?.13:.07);hand.g+=((hook?1:0)-hand.g)*.3;
  if(hook){hook.v=Math.cos(phase)*reach()*w/60;hook.x=handX();hook.y=hand.y-hand.off;hand.h=hook.k.h;}
- if(!bump&&(bumpT-=dt)<=0){bump={x:460,f:0,r:0};note('مطب!',1.9,true);snd(880,.1);setTimeout(()=>on&&snd(880,.1),170)}}
+ if(!bump&&(bumpT-=dt)<=0){bump={x:460,f:0,r:0};note('مطب!',1.9,true);say('bump');snd(880,.1);setTimeout(()=>on&&snd(880,.1),170)}}
 if(bump){bump.x-=sp*dt;if(!bump.f&&bump.x<FX){bump.f=1;jolt(-1)}if(!bump.r&&bump.x<RX){bump.r=1;jolt(1)}if(bump.x<-900){bump=null;bumpT=Math.max(2.5,R(9,6)-dropped*.07)}}
 Engine.update(eng,1000/60);
 const near=new Set;for(const q of eng.pairs.list)if(q.isActive){const a=q.bodyA.parent,b=q.bodyB.parent;for(const[m,o]of[[a,b],[b,a]])if(!m.isStatic){if(o.isStatic)near.add(m);if(!m.hit){m.hit=true;puff(m.position.x,m.position.y+m.k.h/2,12,['#f3dfb8',m.k.c],120);snd(130,.12,60,'square',.07);if(quake())shake=Math.max(shake,3);
- if(o.k&&Math.abs(o.angle)<.06&&Math.abs(o.position.x-m.position.x)<9){streak++;m.need=NEED/2;note(streak>1?`رصّة مضبوطة! ×${streak}`:'رصّة مضبوطة!',1)}else streak=0}}}
+ if(o.k&&Math.abs(o.angle)<.06&&Math.abs(o.position.x-m.position.x)<9){streak++;m.need=NEED/2;note(streak>1?`رصّة مضبوطة! ×${streak}`:'رصّة مضبوطة!',1),say('perfect')}else streak=0}}}
 if(!ending)peak=-20;let tb=null;
 for(const b of B){const p=b.position;if(!b.isStatic){if(Math.hypot(p.x-b.ax,p.y-b.ay)>1.5||Math.abs(b.angle-b.aa)>.02){b.ax=p.x;b.ay=p.y;b.aa=b.angle;b.still=0}else if(near.has(b))b.still+=dt;if(on){b.age+=dt;if(b.age>=(b.need||NEED)&&near.has(b))lock(b)}
- if(p.y>FLOOR-20||p.y>camY+520){b.gone=true;Composite.remove(eng.world,b);puff(p.x,Math.min(p.y,FLOOR),46,[b.k.c,b.k.c,'#fff','#c8202f'],300,170);if(on){lost++;streak=0;if(quake())shake=12;snd(200,.35,55,'sawtooth');if(lost>=LIMIT)lose();else{note(LIMIT-lost<=5?`انتبه! طاح ${lost} من ${LIMIT}`:'طاح غرض!',1.4,LIMIT-lost<=5);save()}}}}
+ if(p.y>FLOOR-20||p.y>camY+520){b.gone=true;Composite.remove(eng.world,b);puff(p.x,Math.min(p.y,FLOOR),46,[b.k.c,b.k.c,'#fff','#c8202f'],300,170);if(on){lost++;streak=0;if(quake())shake=12;snd(200,.35,55,'sawtooth');if(lost>=LIMIT)lose();else{note(LIMIT-lost<=5?`انتبه! طاح ${lost} من ${LIMIT}`:'طاح غرض!',1.4,LIMIT-lost<=5);say(LIMIT-lost==5?'warning':'fall');save()}}}}
  if(!ending&&!b.gone&&b.hit&&(b.isStatic||b.still>.15)&&b.bounds.min.y<peak){peak=b.bounds.min.y;tb=b}}
 B=B.filter(b=>!b.gone);if(B.length>40)for(const b of B)if(b.isStatic&&!b.off&&b.position.y>peak+1100){b.off=true;Composite.remove(eng.world,b)}if(tb)topX+=(Math.max(-90,Math.min(90,tb.position.x))-topX)*.04;
 if(!ending)camY+=(Math.min(0,peak+90)-camY)*.05;shake*=.87;
 P=P.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=520*dt;q.a+=q.s*dt;if(q.y>FLOOR&&q.vy>0){q.y=FLOOR;q.vy*=-.35;q.vx=q.vx*.6-60}return(q.l-=dt)>0});
 F=F.filter(q=>{q.y-=40*dt;return(q.l-=dt)>0});if(noteT>0&&(noteT-=dt)<=0)$('note').style.opacity=0;
-if(on){const q=zoneOf();if(q>zone){zone=q;note(`وصلت ${ZONES[q][1]}!`,2.2);snd(520,.15,780);setTimeout(()=>snd(780,.3,1170),130)}}
+if(on){const q=zoneOf();if(q>zone){zone=q;note(`وصلت ${ZONES[q][1]}!`,2.2);if(q==4)say('sky');if(q==8)say('space');snd(520,.15,780);setTimeout(()=>snd(780,.3,1170),130)}}
 if(ending>0&&(ending-=dt)<=0)openPage('lose')}
 const lift=x=>bump&&Math.abs(bump.x-x)<30?13*Math.cos((bump.x-x)/30*PI/2):0;
 function item(k,x,y,a,b){g.save();g.translate(x,y);g.rotate(a);g.drawImage(k.img,-k.w/2-2,-k.h/2-2,k.w+4,k.h+4);

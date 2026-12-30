@@ -1,0 +1,10 @@
+// Recorded lines. One voice at a time: a more important line cuts in, a lesser one waits its turn out.
+const LINES={start:[2,0],bump:[1,14],perfect:[1,12],ten:[3,0],fall:[1,9],warning:[4,0],lose:[5,0],buy:[3,0],poor:[2,1.5],sky:[4,0],space:[4,0]}; // [importance, seconds before it may repeat]
+const clips={},said={};let talking=null,wanted=null;
+const getClip=n=>clips[n]||=fetch(`sounds/voice_${n}.mp3`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).catch(()=>null);
+// browsers only allow sound after a tap, so the audio starts (and the lines load) on the first one
+function wake(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!='running')ac.resume();for(const n in LINES)getClip(n)}catch{}}
+addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
+function hush(){wanted=null;if(talking){try{talking.src.stop()}catch{}talking=null}}
+async function say(n){const[rank,gap]=LINES[n],now=performance.now()/1000;if(!ac||!shop.sound||!shop.voice||!shop.vol||(gap&&now-(said[n]??-99)<gap)||(talking&&talking.rank>=rank&&talking.name!=n))return false;said[n]=now;const me=wanted={};const buf=await getClip(n);if(!buf||wanted!=me)return false;hush();
+const src=ac.createBufferSource(),v=ac.createGain();src.buffer=buf;v.gain.value=shop.vol/100;src.connect(v).connect(ac.destination);const t=talking={name:n,rank,src};src.onended=()=>{if(talking==t)talking=null};src.start();return true}

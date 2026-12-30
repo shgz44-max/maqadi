@@ -1,12 +1,12 @@
 // Menus, shops, settings, receipt, input and the main loop.
 const PAGES=['home','market','settings','lose'];let from='home',market='hands';
-function openPage(p){for(const q of PAGES)$(q).hidden=q!=p;$('menu').hidden=false;$('menu').scrollTop=0;document.body.classList.add('menu');if(on)paused=true;
+function openPage(p){for(const q of PAGES)$(q).hidden=q!=p;$('menu').hidden=false;$('menu').scrollTop=0;document.body.classList.add('menu');if(on){paused=true;hush()}
 if(p=='home'){const run=on||score>0;$('go').textContent=run?'كمّل اللعبة':'ابدأ اللعبة';$('fresh').hidden=!run;$('msg').textContent=run?`في عربيتك ${cnt(score)}، وطاح منك ${lost} من ${LIMIT}.`:'اضغط عشان اليد تفلت الغرض في العربية. كل غرض يثبت بعد ثانيتين ويعطيك فلوس. إذا طاح منك 20 تخسر، وانتبه من المطبات!';$('bestline').textContent=best?`أعلى رقم لك: ${best}`:'';thumbs();sound()}
-if(p=='market')stock();if(p=='settings'){$('vol').value=shop.vol;$('sfx').checked=shop.sound;$('quake').checked=shop.shake}
+if(p=='market')stock();if(p=='settings'){$('vol').value=shop.vol;$('sfx').checked=shop.sound;$('talk').checked=shop.voice;$('quake').checked=shop.shake}
 if(p=='lose'){$('lt').textContent=score&&score>=best?'رقم جديد!':'خسرت!';$('lmsg').textContent=`طاح منك ${LIMIT} غرض. ثبّت ${cnt(score)} بقيمة ${sar(bill)}، وأعلى رقم لك ${best}.`}
 for(const w of document.querySelectorAll('.coins'))w.textContent=sar(shop.coins);
 const f=$(p).querySelector('[data-first]');f&&f.focus({preventScroll:true})}
-function play(fresh){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}if(fresh){reset();try{localStorage.removeItem('maqadiSave')}catch{}}on=true;paused=false;$('menu').hidden=true;document.body.classList.remove('menu');document.activeElement?.blur()}
+function play(fresh){wake();const begin=!on;if(fresh){reset();try{localStorage.removeItem('maqadiSave')}catch{}}on=true;paused=false;if(begin||fresh)say('start');$('menu').hidden=true;document.body.classList.remove('menu');document.activeElement?.blur()}
 // second tap confirms
 function sure(b,run){let t=0;const s=b.textContent;b.onclick=()=>{if(!t){b.textContent='متأكد؟ اضغط مرة ثانية';t=setTimeout(()=>{t=0;b.textContent=s},2500);return}clearTimeout(t);t=0;b.textContent=s;run()}}
 const sound=()=>{$('mute').textContent=shop.sound?'الصوت: شغّال':'الصوت: مقفّل';$('mute').setAttribute('aria-pressed',shop.sound)};
@@ -17,13 +17,13 @@ else{const z=Math.min(w/440,h/262),i=CARTS.indexOf(s);g.translate(w/2-8*z,h*.5);
 function thumbs(){picture($('hpic'),handNow,'hands');picture($('cpic'),cartNow,'carts')}
 function stock(){const list=market=='hands'?HANDS:CARTS,own=shop[market],one=market=='hands'?'hand':'cart';$('mt').textContent=market=='hands'?'سوق الأيادي':'سوق العربيات';for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab==market);
 const box=$('goods');box.className=market;box.textContent='';for(const s of list){const d=document.createElement('article'),cv=document.createElement('canvas'),h=document.createElement('h3'),b=document.createElement('button'),has=own.includes(s.id),used=shop[one]==s.id,short=s.price-shop.coins;h.textContent=s.name;d.className=used?'used':has?'own':'';
-b.textContent=used?'مستخدمة الحين':has?'استخدمها':short>0?`ناقصك ${sar(short)}`:`اشترِها بـ ${sar(s.price)}`;b.disabled=used||(!has&&short>0);b.onclick=()=>{if(!has){if(shop.coins<s.price)return;shop.coins-=s.price;own.push(s.id);snd(660,.1,990);setTimeout(()=>snd(990,.3,1480),110)}else snd(520,.1,700);shop[one]=s.id;keep();wear();for(const w of document.querySelectorAll('.coins'))w.textContent=sar(shop.coins);const top=$('menu').scrollTop;stock();$('menu').scrollTop=top;[...box.children][list.indexOf(s)].querySelector('button').parentElement.focus({preventScroll:true})};d.tabIndex=-1;
+b.textContent=used?'مستخدمة الحين':has?'استخدمها':short>0?`ناقصك ${sar(short)}`:`اشترِها بـ ${sar(s.price)}`;b.disabled=used;if(!has&&short>0)b.className='poor';b.onclick=()=>{if(!has){if(shop.coins<s.price){say('poor');b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}say('buy');shop.coins-=s.price;own.push(s.id);snd(660,.1,990);setTimeout(()=>snd(990,.3,1480),110)}else snd(520,.1,700);shop[one]=s.id;keep();wear();for(const w of document.querySelectorAll('.coins'))w.textContent=sar(shop.coins);const top=$('menu').scrollTop;stock();$('menu').scrollTop=top;[...box.children][list.indexOf(s)].querySelector('button').parentElement.focus({preventScroll:true})};d.tabIndex=-1;
 const p=document.createElement('p');p.textContent=has?'عندك':s.price?sar(s.price):'مجانية';d.append(cv,h,p,b);box.append(d);picture(cv,s,market)}}
 $('go').onclick=()=>play(false);sure($('fresh'),()=>play(true));$('retry').onclick=()=>play(true);
 for(const b of document.querySelectorAll('[data-market]'))b.onclick=()=>{market=b.dataset.market;from=$('lose').hidden?'home':'lose';openPage('market')};
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{market=b.dataset.tab;openPage('market')};
 $('toset').onclick=()=>{from='home';openPage('settings')};for(const b of document.querySelectorAll('.back'))b.onclick=()=>openPage(from);$('tohome').onclick=()=>{reset();openPage('home')};
-$('mute').onclick=()=>{shop.sound=!shop.sound;keep();sound();snd(660,.12)};$('sfx').onchange=()=>{shop.sound=$('sfx').checked;keep();snd(660,.12)};$('vol').oninput=()=>{shop.vol=+$('vol').value;keep();snd(660,.1)};$('quake').onchange=()=>{shop.shake=$('quake').checked;keep()};
+$('mute').onclick=()=>{shop.sound=!shop.sound;keep();if(!shop.sound)hush();sound();snd(660,.12)};$('sfx').onchange=()=>{shop.sound=$('sfx').checked;keep();if(!shop.sound)hush();snd(660,.12)};$('talk').onchange=()=>{shop.voice=$('talk').checked;keep();if(shop.voice)say('perfect');else hush()};$('vol').oninput=()=>{shop.vol=+$('vol').value;keep();snd(660,.1)};$('quake').onchange=()=>{shop.shake=$('quake').checked;keep()};
 sure($('wipe'),()=>{try{for(const k of['maqadiSave','maqadiBest',STORE])localStorage.removeItem(k)}catch{}location.reload()});
 $('pause').onclick=()=>{if(on&&!paused)openPage('home')};
 c.onpointerdown=e=>{e.preventDefault();drop()};
