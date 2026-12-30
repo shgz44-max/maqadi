@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>عربية المقاضي</title>
-<meta name="claude:search" content="عربية المقاضي: لعبة ثنائية الأبعاد بالعربي ترصّ فيها كراتين النودلز والحليب والرز والبيض فوق عربية سوبرماركت، والمطبات تهز المقاضي يمين ويسار. الغرض اللي يوقف ثابت ثواني يتثبّت، وما فيها خسارة ولا حد. Arabic physics stacking game with a grocery shopping cart, speed bumps and particles, similar to Tricky Towers.">
+<meta name="claude:search" content="عربية المقاضي: لعبة ثنائية الأبعاد بالعربي ترصّ فيها كراتين النودلز والحليب والرز والبيض فوق عربية سوبرماركت، والمطبات تهز المقاضي يمين ويسار. كل غرض يتثبّت بعد ثانيتين من نزوله، وما فيها خسارة ولا حد. Arabic physics stacking game with a grocery shopping cart, speed bumps and particles, similar to Tricky Towers.">
 <meta name="description" content="لعبة عربية المقاضي: رصّ مقاضي البيت فوق عربية السوبرماركت وانتبه من المطبات. لعبة مجانية على المتصفح، بلا خسارة وبلا حد.">
 <link rel="canonical" href="https://shgz44-max.github.io/maqadi/"><meta property="og:url" content="https://shgz44-max.github.io/maqadi/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -54,7 +54,7 @@ dialog::backdrop{background:#3b1d1a99}
 <canvas id="c"></canvas>
 <div id="hud"><div id="bill0"><span id="n">0</span>غرض ثابت<br><span id="bill">0</span> ريال<br>طاح منك <span id="lost">0</span></div><div id="side"><button id="show">الفاتورة</button><button id="again">من جديد</button><button id="mute" aria-pressed="false">الصوت: شغّال</button></div></div>
 <div id="note" role="status"><span></span></div>
-<div id="menu"><div><h1 id="t">عربية المقاضي</h1><p id="msg">اضغط أي مكان عشان تنزّل الغرض في العربية. إذا وقف ثانيتين بدون ما يتحرك يثبت، بس المطبات تهز كل شي ما ثبت. ما فيه خسارة ولا حد، ارصّ لين تتعب!</p><button id="go">يلا نتقضّى</button></div></div>
+<div id="menu"><div><h1 id="t">عربية المقاضي</h1><p id="msg">اضغط أي مكان عشان تنزّل الغرض في العربية. العد يبدأ من أول ما ينزل، وبعد ثانيتين يثبت مكانه. بس المطبات تهز كل شي ما ثبت. ما فيه خسارة ولا حد، ارصّ لين تتعب!</p><button id="go">يلا نتقضّى</button></div></div>
 <dialog id="slip" aria-labelledby="ft"><div id="slot"></div><div id="paper" tabindex="-1"><div id="in">
 <h2 id="ft">فاتورة المقاضي</h2><p class="c" id="date"></p>
 <p class="c">الأسعار بالريال</p><div id="lv"><b id="lname"></b><div id="bar"><i></i></div><span id="lnext"></span></div>
@@ -118,7 +118,7 @@ function reset(){eng=Engine.create({positionIterations:10,velocityIterations:8})
 function save(){try{localStorage.maqadiSave=JSON.stringify({v:1,lost,b:B.filter(b=>b.isStatic).map(b=>[ITEMS.indexOf(b.k),Math.round(b.position.x*10)/10,Math.round(b.position.y*10)/10,Math.round(b.angle*1e4)/1e4])})}catch{}}
 function load(){try{const d=JSON.parse(localStorage.maqadiSave||'null');if(!d||!d.b.length)return;lost=d.lost|0;for(const[i,x,y,a]of d.b){const k=ITEMS[i],b=body(k,x,y);Body.setAngle(b,a);Body.setStatic(b,true);b.hit=true;b.locked=-9;B.push(b);Composite.add(eng.world,b);score++;bill+=k.p;if(b.bounds.min.y<peak){peak=b.bounds.min.y;topX=Math.max(-90,Math.min(90,x))}}dropped=score;camY=Math.min(0,peak+90)}catch{reset()}}
 function start(){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}on=true;$('menu').hidden=true;$('go').blur()}
-const body=(k,x,y)=>{const b=Bodies.rectangle(x,y,k.w,k.h,{friction:.95,frictionStatic:1.6,frictionAir:.002,restitution:0,density:.002,chamfer:{radius:k.r||4}});b.k=k;b.still=0;b.ax=b.ay=b.aa=0;return b};
+const body=(k,x,y)=>{const b=Bodies.rectangle(x,y,k.w,k.h,{friction:.95,frictionStatic:1.6,frictionAir:.002,restitution:0,density:.002,chamfer:{radius:k.r||4}});b.k=k;b.still=b.age=0;b.ax=b.ay=b.aa=0;return b};
 function drop(){if(!on||paused||!hook)return;const b=body(hook.k,hook.x,hook.y);Body.setVelocity(b,{x:hook.v*.04,y:0});Body.setInertia(b,b.inertia*2.2);B.push(b);Composite.add(eng.world,b);hook=null;wait=.7;dropped++;snd(520,.12,260)}
 function lock(b){const q=Math.round(b.angle/(PI/2))*PI/2;if(Math.abs(b.angle-q)<.3)Body.setAngle(b,q);Body.setStatic(b,true);b.locked=clock;score++;bill+=b.k.p;if(score>best){best=score;try{localStorage.maqadiBest=best}catch{}}if(score%10==0){note(`${score} غرض، يا وحش!`,2);for(const x of[-90,0,90])puff(x,b.position.y-60,34,['#ffd21f','#c8202f','#0f8a5f','#5b3fc4','#ff8fb8'],330,150)}save();puff(b.position.x,b.position.y,26,['#ffd21f','#0f8a5f','#fff',b.k.c],230);F.push({x:b.position.x,y:b.position.y-20,l:1.1,t:`+${b.k.p} ريال`});snd(660,.09,660,'square',.05);snd(500+Math.min(score,30)*12,.25,1000+Math.min(score,30)*16)}
 function jolt(d){const s=Math.min(1.15,.4+dropped*.016);if(!calm)shake=9;snd(95,.22,45,'square',.13);puff(d<0?FX:RX,FLOOR,16,['#ffd21f','#8a6a58','#fff'],170,90);
@@ -134,7 +134,7 @@ Engine.update(eng,1000/60);
 const near=new Set;for(const q of eng.pairs.list)if(q.isActive){const a=q.bodyA.parent,b=q.bodyB.parent;for(const[m,o]of[[a,b],[b,a]])if(!m.isStatic){if(o.isStatic)near.add(m);if(!m.hit){m.hit=true;puff(m.position.x,m.position.y+m.k.h/2,12,['#f3dfb8',m.k.c],120);snd(130,.12,60,'square',.07);if(!calm)shake=Math.max(shake,3);
  if(o.k&&Math.abs(o.angle)<.06&&Math.abs(o.position.x-m.position.x)<9){streak++;m.need=NEED/2;note(streak>1?`رصّة مضبوطة! ×${streak}`:'رصّة مضبوطة!',1)}else streak=0}}}
 peak=-20;let tb=null;
-for(const b of B){const p=b.position;if(!b.isStatic){if(Math.hypot(p.x-b.ax,p.y-b.ay)>1.5||Math.abs(b.angle-b.aa)>.02){b.ax=p.x;b.ay=p.y;b.aa=b.angle;b.still=0}else if(near.has(b)&&on){b.still+=dt;if(b.still>=(b.need||NEED))lock(b)}
+for(const b of B){const p=b.position;if(!b.isStatic){if(Math.hypot(p.x-b.ax,p.y-b.ay)>1.5||Math.abs(b.angle-b.aa)>.02){b.ax=p.x;b.ay=p.y;b.aa=b.angle;b.still=0}else if(near.has(b))b.still+=dt;if(on){b.age+=dt;if(b.age>=(b.need||NEED)&&near.has(b))lock(b)}
  if(p.y>FLOOR-20||p.y>camY+520){b.gone=true;Composite.remove(eng.world,b);puff(p.x,Math.min(p.y,FLOOR),46,[b.k.c,b.k.c,'#fff','#c8202f'],300,170);if(on){lost++;streak=0;if(!calm)shake=12;snd(200,.35,55,'sawtooth');note('طاح غرض!');save()}}}
  if(!b.gone&&b.hit&&(b.isStatic||b.still>.15)&&b.bounds.min.y<peak){peak=b.bounds.min.y;tb=b}}
 B=B.filter(b=>!b.gone);if(B.length>40)for(const b of B)if(b.isStatic&&!b.off&&b.position.y>peak+1100){b.off=true;Composite.remove(eng.world,b)}if(tb)topX+=(Math.max(-90,Math.min(90,tb.position.x))-topX)*.04;
@@ -167,7 +167,7 @@ if(bump){g.save();g.beginPath();g.ellipse(bump.x,FLOOR+3,32,17,0,PI,0);g.clip();
 const f=lift(FX),r=lift(RX),py=Math.min(40,camY+60);g.save();g.translate(0,py-(f+r)/2);g.rotate(-(f-r)/164*(calm?.4:1));g.translate(0,-py);
 const low=camY>-520,vis=B.filter(b=>b.position.y<camY+330&&b.position.y>camY-720);if(low){CH=shine();cartBack();wheel(RX,FLOOR);wheel(FX,FLOOR)}
 for(const b of vis)shadow(b.k,b.position.x,b.position.y,b.angle);for(const b of vis)item(b.k,b.position.x,b.position.y,b.angle,b);if(low)cart();
-for(const b of B)if(b.locked===undefined&&b.still>.3){const N=b.need||NEED,X=b.position.x,Y=b.position.y;dot(X,Y,16,'#3b1d1ad0');g.strokeStyle='#ffd21f';g.lineWidth=4;g.beginPath();g.arc(X,Y,16,-PI/2,-PI/2+PI*2*b.still/N);g.stroke();txt(Math.ceil(N-b.still),X,Y+1,21,'#fff')}
+for(const b of B)if(b.locked===undefined){const N=b.need||NEED,X=b.position.x,Y=b.position.y;dot(X,Y,16,'#3b1d1ad0');g.strokeStyle='#ffd21f';g.lineWidth=4;g.beginPath();g.arc(X,Y,16,-PI/2,-PI/2+PI*2*Math.min(1,b.age/N));g.stroke();txt(Math.max(1,Math.ceil(N-b.age)),X,Y+1,21,'#fff')}
 g.restore();
 if(hook){const t=hook.y-hook.k.h/2;CH=CH&&low?CH:shine();tube(4,()=>L(topX+(hook.x-topX)*.4,camY-gy/Z-20,hook.x,t-14));shadow(hook.k,hook.x+4,hook.y+6,0);rr(hook.x-20,t-16,40,14,4,lin(0,t-16,0,t-2,0,'#f25562',.5,'#c8202f',1,'#8a1120'));item(hook.k,hook.x,hook.y,-Math.cos(phase)*.05);for(const e of[-16,16])tube(5,()=>L(hook.x+e,t-4,hook.x+e,t+7));}
 for(const q of P){g.save();g.globalAlpha=Math.min(1,q.l*2);g.translate(q.x,q.y);g.rotate(q.a);g.fillStyle=q.c;g.fillRect(-q.r/2,-q.r/2,q.r,q.r*.7);g.restore()}
