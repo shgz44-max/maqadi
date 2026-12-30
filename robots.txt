@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://maqadi-h6zq.netlify.app/sitemap.xml
