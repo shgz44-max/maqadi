@@ -1,8 +1,8 @@
 // Menus, shops, settings, receipt, input and the main loop.
 const PAGES=['home','market','settings','lose'];let from='home',market='hands';
 function openPage(p){for(const q of PAGES)$(q).hidden=q!=p;$('menu').hidden=false;$('menu').scrollTop=0;document.body.classList.add('menu');if(on){paused=true;hush()}
-if(p=='home'){const run=on||score>0;$('go').textContent=run?'كمّل اللعبة':'ابدأ اللعبة';$('fresh').hidden=!run;$('msg').textContent=run?`في عربيتك ${cnt(score)}، وطاح منك ${lost} من ${LIMIT}.`:'اضغط عشان اليد تفلت الغرض في العربية. كل غرض يثبت بعد ثانيتين ويعطيك فلوس. إذا طاح منك 20 تخسر، وانتبه من المطبات!';$('bestline').textContent=best?`أعلى رقم لك: ${best}`:'';thumbs();sound()}
-if(p=='market')stock();if(p=='settings'){$('vol').value=shop.vol;$('sfx').checked=shop.sound;$('talk').checked=shop.voice;$('quake').checked=shop.shake}
+if(p=='home'){const run=on||score>0;$('go').textContent=run?'كمّل اللعبة':'ابدأ اللعبة';$('fresh').hidden=!run;$('msg').textContent=run?`في عربيتك ${cnt(score)}، وطاح منك ${lost} من ${LIMIT}.`:'رصّ المقاضي في العربية، ولا تطيّح 20!';$('bestline').textContent=best?`أعلى رقم لك: ${best}`:'';thumbs();sound()}
+if(p=='market')stock();if(p=='settings'){$('giftmsg').textContent='';$('vol').value=shop.vol;$('sfx').checked=shop.sound;$('talk').checked=shop.voice;$('quake').checked=shop.shake}
 if(p=='lose'){$('lt').textContent=score&&score>=best?'رقم جديد!':'خسرت!';$('lmsg').textContent=`طاح منك ${LIMIT} غرض. ثبّت ${cnt(score)} بقيمة ${sar(bill)}، وأعلى رقم لك ${best}.`}
 for(const w of document.querySelectorAll('.coins'))w.textContent=sar(shop.coins);
 const f=$(p).querySelector('[data-first]');f&&f.focus({preventScroll:true})}
@@ -25,9 +25,11 @@ for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{market=b.d
 $('toset').onclick=()=>{from='home';openPage('settings')};for(const b of document.querySelectorAll('.back'))b.onclick=()=>openPage(from);$('tohome').onclick=()=>{reset();openPage('home')};
 $('mute').onclick=()=>{shop.sound=!shop.sound;keep();if(!shop.sound)hush();sound();snd(660,.12)};$('sfx').onchange=()=>{shop.sound=$('sfx').checked;keep();if(!shop.sound)hush();snd(660,.12)};$('talk').onchange=()=>{shop.voice=$('talk').checked;keep();if(shop.voice)say('perfect');else hush()};$('vol').oninput=()=>{shop.vol=+$('vol').value;keep();snd(660,.1)};$('quake').onchange=()=>{shop.shake=$('quake').checked;keep()};
 sure($('wipe'),()=>{try{for(const k of['maqadiSave','maqadiBest',STORE])localStorage.removeItem(k)}catch{}location.reload()});
+$('eye').onclick=look;$('unlook').onclick=unlook;
+$('gift').onsubmit=async e=>{e.preventDefault();const m=await redeem($('promo').value);$('giftmsg').textContent=m;if(m.startsWith('مبروك')){$('promo').value='';for(const w of document.querySelectorAll('.coins'))w.textContent=sar(shop.coins)}};
 $('pause').onclick=()=>{if(on&&!paused)openPage('home')};
 c.onpointerdown=e=>{e.preventDefault();drop()};
-addEventListener('keydown',e=>{if(!on||paused)return;if(e.code=='Escape'){openPage('home');return}if((e.code=='Space'||e.code=='ArrowDown'||e.code=='Enter')&&e.target.tagName!='BUTTON'){e.preventDefault();if(!e.repeat)drop()}});
+addEventListener('keydown',e=>{if(view){if(e.code=='Escape')unlook();return}if(!on||paused)return;if(e.code=='Escape'){openPage('home');return}if((e.code=='Space'||e.code=='ArrowDown'||e.code=='Enter')&&e.target.tagName!='BUTTON'){e.preventDefault();if(!e.repeat)drop()}});
 addEventListener('visibilitychange',()=>{if(document.hidden&&on&&!paused)openPage('home')});
 // receipt: pauses the game and unrolls like a till roll
 const slip=$('slip'),paper=$('paper'),roll=$('roll');let slipT=0;
