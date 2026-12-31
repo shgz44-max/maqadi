@@ -7,12 +7,14 @@ on=false;paused=true;hook=null;bump=null;hush();$('note').style.opacity=0;try{lo
 const s=[...B].sort((a,b)=>b.position.y-a.position.y),order=[];let lo=0,hi=s.length-1;
 // a tower taller than the screen is fed from below, the last stretch is taken off the top
 while(lo<=hi)order.push(s[hi].position.y-s[lo].position.y<-560?s[lo++]:s[hi--]);
-till={order,left:new Set(order),n:0,next:0,sum:0,seen:0,fly:[],t:0,wait:.7,sink:0,z:Z,cam:camY,d0:dist,bags:[],fill:0,hop:0,flash:0,last:null,over:0,A:[-20,-70],B:[150,-80],pa:[],pb:[],pop:[]};
+till={order,left:new Set(order),n:0,next:0,sum:0,seen:0,fly:[],t:0,wait:.7,sink:0,z:Z,cam:camY,d0:dist,bags:[],lines:[],hush:0,mouth:0,fill:0,hop:0,flash:0,last:null,over:0,A:[-20,-70],B:[150,-80],pa:[],pb:[],pop:[]};
 document.body.classList.add('till');$('skip').focus({preventScroll:true})}
 const pace=i=>Math.max(Math.max(.014,Math.min(.3,5/till.order.length)),.95*Math.pow(.88,i));
 function ring(){const q=till,f=q.fly.find(f=>!f.rung&&f.p>=.6);if(!f)return false;f.rung=true;q.sum+=f.b.k.p;q.seen++;q.last=f.b.k;q.flash=1;return f}
 function tillStep(dt){const q=till;q.t+=dt;clock+=dt;const u=Math.min(1,q.t/2.4);dist=q.d0+1000*(1-(1-u)**2);if(u<1)return;
-if(!q.met){q.met=true;snd(880,.12);setTimeout(()=>snd(1175,.2),130)}
+if((q.hush-=dt)<=0&&!talking&&q.lines.length){say('cashier_'+q.lines.shift());q.hush=.25}q.mouth+=(loud()-q.mouth)*Math.min(1,dt*22);
+const big=q.order.length>=30;if(big&&!q.fast&&pace(q.next)<.2){q.fast=true;q.lines=[];say('cashier_fast');q.hush=.25}
+if(!q.met){q.met=true;q.lines.push('hello');if(q.order.length>=20)q.lines.push('many');snd(880,.12);setTimeout(()=>snd(1175,.2),130)}
 q.flash*=Math.exp(-dt*9);q.hop*=Math.exp(-dt*10);
 if(q.next<q.order.length&&(q.wait-=dt)<=0)while(q.wait<=0&&q.next<q.order.length){const b=q.order[q.next],v=pace(q.next++);q.fly.push({b,p:0,d:Math.max(.26,v),x:b.position.x,y:b.position.y+q.sink});q.wait+=v}
 let beep=null;for(const f of q.fly){f.p+=dt/f.d;if(!f.up&&f.p>=.3){f.up=true;f.y=f.b.position.y+q.sink;q.left.delete(f.b);if(f.d>.3)snd(300,.12,520,'sine',.07)}
@@ -20,9 +22,9 @@ if(!f.rung&&f.p>=.6)beep=ring()||beep;if(f.p>=1){q.hop=1;if(++q.fill>=PER){q.fil
 if(beep&&clock-(q.beep||0)>.055){q.beep=clock;snd(1480,.07,1480,'square',.045);if(beep.d>.3)q.pop.push({x:BAG,y:-180,l:.9,t:'+'+sar(beep.b.k.p)})}
 q.fly=q.fly.filter(f=>f.p<1);let low=-1e9;for(const b of q.left)low=Math.max(low,b.position.y+b.k.h/2);if(q.left.size)q.sink+=(Math.max(0,-low)-q.sink)*Math.min(1,dt*16);
 for(const b of q.bags)b.x+=dt*Math.max(260,PER/pace(q.next)*22);q.bags=q.bags.filter(b=>b.x<W/Z+400);q.pop=q.pop.filter(p=>(p.y-=60*dt,(p.l-=dt)>0));
-if(q.next==q.order.length&&!q.fly.length){if(!q.over){snd(1047,.12);setTimeout(()=>snd(1319,.12),110);setTimeout(()=>snd(1568,.35),220);for(let i=0;i<4;i++)puff(-20+i*90,-330,22,['#ffd21f','#c8202f','#0f8a5f','#ff8fb8','#fff'],260,120)}
-q.over+=dt;P=P.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;p.a+=p.s*dt;return(p.l-=dt)>0});if(q.over>2.1&&!q.done)tillEnd()}}
-function tillEnd(){if(!till||till.done)return;const q=till;q.done=true;q.t=9;dist=q.d0+1000;q.seen=q.order.length;q.sum=bill;q.left.clear();q.fly=[];q.bags=[];q.over=q.over||.01;document.body.classList.remove('till');openPage('lose')}
+if(q.next==q.order.length&&!q.fly.length){if(!q.over){if(big)q.lines.push('tired');q.lines.push('thanks');q.hush=.45;snd(1047,.12);setTimeout(()=>snd(1319,.12),110);setTimeout(()=>snd(1568,.35),220);for(let i=0;i<4;i++)puff(-20+i*90,-330,22,['#ffd21f','#c8202f','#0f8a5f','#ff8fb8','#fff'],260,120)}
+q.over+=dt;P=P.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;p.a+=p.s*dt;return(p.l-=dt)>0});if((q.over>2.1&&!q.lines.length&&!talking&&q.hush<-.3||q.over>9)&&!q.done)tillEnd()}}
+function tillEnd(){if(!till||till.done)return;hush();const q=till;q.done=true;q.t=9;dist=q.d0+1000;q.seen=q.order.length;q.sum=bill;q.left.clear();q.fly=[];q.bags=[];q.over=q.over||.01;document.body.classList.remove('till');openPage('lose')}
 // one straight arm: the hand's own long sleeve, cut off at the shoulder
 function tillArm(s,sx,sy,x,y,wd,grip,flip){const k=.74,l=Math.hypot(x-sx,y-sy)/k;g.save();g.translate(x,y);g.rotate(Math.atan2(y-sy,x-sx)-PI/2);g.scale(flip?-k:k,k);g.beginPath();g.roundRect(-58,-l-14,160,l+110,[52,52,0,0]);g.clip();paintHand(s,wd,grip);g.restore()}
 function desk(){const q=till;g.fillStyle='#3b1d1a30';g.beginPath();g.ellipse(155,FLOOR+4,205,9,0,0,PI*2);g.fill();
@@ -42,7 +44,7 @@ let a=[-30+(q.met?0:0),DESK-26],b=[170,DESK-26],wa=60,wb=60,ga=0,gb=0;
 if(q.over||!q.met||!q.next){const w=calm?0:Math.sin(clock*9)*16;b=[226+w,-262];if(q.over)a=[-22-w,-262]}
 if(f){if(f.p<.3){const t=ease(f.p/.3);a=[mix(q.A[0],f.X,t),mix(q.A[1],f.Y-f.b.k.h/2,t)];ga=t}else if(f.p<.6){a=[f.X,f.Y-f.b.k.h/2];wa=f.b.k.w;ga=1}else if(f.p<.92){b=[f.X,Math.min(DESK-104,f.Y-f.b.k.h/2)];wb=f.b.k.w;gb=1}}
 const gl=1-Math.exp(-dt*(f?60:9));for(const[h,t]of[[q.A,a],[q.B,b]]){h[0]+=(t[0]-h[0])*gl;h[1]+=(t[1]-h[1])*gl}q.pa.unshift([...q.A]);q.pb.unshift([...q.B]);q.pa.length=q.pb.length=Math.min(5,q.pa.length);
-g.save();g.translate(dx,0);cashier(100,q.over||!q.next?0:f&&f.p<.45?-1:f&&f.p>.7?1:0,rush,q.over>0);desk();screen();
+g.save();g.translate(dx,0);cashier(100,q.over||!q.next?0:f&&f.p<.45?-1:f&&f.p>.7?1:0,rush,q.over>0,q.mouth);desk();screen();
 g.restore();
 CH=shine();g.save();g.translate(cx,0);cartNow.back();cartNow.wheel(RX,FLOOR);cartNow.wheel(FX,FLOOR);const vis=[...q.left].filter(b=>{const y=b.position.y+q.sink-camY;return y<330/.65&&y>-900});for(const b of vis)shadow(b.k,b.position.x,b.position.y+q.sink,b.angle);for(const b of vis)item(b.k,b.position.x,b.position.y+q.sink,b.angle);cartNow.front();g.restore();
 g.save();g.translate(dx,0);for(const o of q.bags){bagBack(o.x);bagFront(o.x,PER,0)}bagBack(BAG);g.restore();
