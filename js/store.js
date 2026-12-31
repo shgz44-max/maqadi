@@ -1,6 +1,6 @@
 // What the player keeps between games: money, what they own, and settings.
 const STORE='maqadiShop';
-let shop={v:1,coins:0,hands:['thobe'],carts:['classic'],hand:'thobe',cart:'classic',sound:true,voice:true,vol:80,shake:true,used:[],met:[],taught:false};
+let shop={v:1,coins:0,hands:['thobe'],carts:['classic'],hand:'thobe',cart:'classic',sound:true,voice:true,vol:80,shake:true,used:[],met:[],taught:false,tools:{tape:1,magnet:1,clock:1}};
 {let had=null;try{had=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}
 if(had&&typeof had=='object')shop={...shop,...had};
 // players from before the shop start with what is already in their cart

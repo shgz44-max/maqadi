@@ -1,0 +1,8 @@
+// A tall picture of the whole tower, ready to send to friends.
+let shot=null;
+function towerPicture(){const o=document.createElement('canvas'),old={g,W,H,Z,view,shake,camY};o.width=1080;o.height=1920;try{g=o.getContext('2d');g.direction='rtl';g.scale(2,2);W=540;H=960;Z=Math.min(W/430,H/680);shake=0;view={at:-1e9,up:0,out:1};[Z,camY]=eyeCam(H*.76);scene()}finally{({g,W,H,Z,view,shake,camY}=old)}
+const keep=g;g=o.getContext('2d');rr(40,36,460,92,20,'#3b1d1a50');rr(40,32,460,92,20,'#fffaf0');txt('عربية المقاضي',270,62,34,'#c8202f');txt(`${cnt(score)}، ارتفاعه ${(-peak/100).toFixed(1)} متر`,270,101,24,'#3b1d1a',430);
+rr(40,866,460,72,20,'#3b1d1a50');rr(40,862,460,72,20,'#c8202f');txt('تقدر تغلب برجي؟',270,888,29,'#fff');txt('maqadi-h6zq.netlify.app',270,917,19,'#ffe98a');g=keep;return o}
+async function share(){const o=towerPicture();$('pic').src=o.toDataURL('image/jpeg',.9);$('saymsg').textContent='';$('snap').showModal();shot=await new Promise(r=>o.toBlob(r,'image/png'));$('send').hidden=!(navigator.canShare&&navigator.canShare({files:[new File([shot],'t.png',{type:'image/png'})]}))}
+async function sendShot(){if(!shot)return;try{await navigator.share({files:[new File([shot],'burj.png',{type:'image/png'})],text:`رصّيت ${cnt(score)} في عربية المقاضي! تقدر تغلبني؟ https://maqadi-h6zq.netlify.app/`})}catch(e){if(e.name!='AbortError')$('saymsg').textContent='المشاركة ما اشتغلت هنا، اضغط مطوّل على الصورة واحفظها'}}
+function saveShot(){if(!shot)return;const a=document.createElement('a'),u=URL.createObjectURL(shot);a.href=u;a.download='burj-almaqadi.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('saymsg').textContent='إذا ما نزلت الصورة، اضغط مطوّل عليها واحفظها'}

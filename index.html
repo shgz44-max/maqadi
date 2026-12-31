@@ -10,21 +10,24 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Baloo+Bhaijaan+2:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/style.css"></head><body>
 <canvas id="c"></canvas>
-<div id="hud"><div id="bill0"><span id="n">0</span>في العربية<br>فلوسك: <span id="coins">0</span><br>طاح منك <span id="lost">0</span> من 20<div id="dropbar"><div id="drops"></div></div><span id="bill" hidden></span></div><div id="side"><button id="eye" aria-label="شوف برجك كامل"><svg viewBox="0 0 48 30" width="44" height="28" aria-hidden="true"><path d="M2 15Q24-9 46 15Q24 39 2 15Z" fill="#fff" stroke="#3b1d1a" stroke-width="3"/><circle cx="24" cy="15" r="8.5" fill="#0f8a5f"/><circle cx="24" cy="15" r="4" fill="#3b1d1a"/><circle cx="27" cy="12" r="2.2" fill="#fff"/></svg></button><button id="show">الفاتورة</button><button id="pause">القائمة</button><button id="end">إنهاء</button></div></div>
+<div id="hud"><div id="col"><div id="bill0"><span id="n">0</span>في العربية<br>فلوسك: <span id="coins">0</span><br>طاح منك <span id="lost">0</span> من 20<div id="dropbar"><div id="drops"></div></div><span id="bill" hidden></span></div><div id="order" hidden><div id="who"></div><ul id="want"></ul><div id="tip"></div><div id="tips"></div></div></div><div id="side"><button id="eye" aria-label="شوف برجك كامل"><svg viewBox="0 0 48 30" width="44" height="28" aria-hidden="true"><path d="M2 15Q24-9 46 15Q24 39 2 15Z" fill="#fff" stroke="#3b1d1a" stroke-width="3"/><circle cx="24" cy="15" r="8.5" fill="#0f8a5f"/><circle cx="24" cy="15" r="4" fill="#3b1d1a"/><circle cx="27" cy="12" r="2.2" fill="#fff"/></svg></button><button id="show">الفاتورة</button><button id="pause">القائمة</button><button id="end">إنهاء</button></div></div>
+<div id="tools"><button id="t-tape"><canvas></canvas><b>0</b></button><button id="t-magnet"><canvas></canvas><b>0</b></button><button id="t-clock"><canvas></canvas><b>0</b></button></div>
 <button class="small" id="skip">تخطي</button>
-<div id="tower"><span id="high"></span><button class="small" id="unlook">رجوع للعب</button></div>
+<div id="tower"><span id="high"></span><div id="under"><button class="small alt" id="sharetop">شارك برجك</button><button class="small" id="unlook">رجوع للعب</button></div></div>
 <div id="note" role="status"><span></span></div>
 <div id="menu">
 <section class="pg" id="home"><h1>عربية المقاضي</h1><div class="cash">فلوسك: <span class="coins"></span></div><p id="msg"></p>
 <button class="big" id="go" data-first>ابدأ اللعبة</button><button class="big alt small" id="fresh" hidden>لعبة جديدة</button>
 <div class="two"><button class="door" data-market="hands"><canvas id="hpic"></canvas>سوق الأيادي</button><button class="door" data-market="carts"><canvas id="cpic"></canvas>سوق العربيات</button></div>
+<button class="big alt small" data-market="tools">سوق المساعدات</button>
 <div class="two"><button class="alt small" id="toset">الإعدادات</button><button class="alt small" id="mute">الصوت: شغّال</button></div><p id="bestline"></p></section>
 <section class="pg" id="market" hidden><div class="bar"><h2 id="mt"></h2><div class="cash">فلوسك: <span class="coins"></span></div><button class="alt small back" data-first>رجوع</button></div>
-<div class="two"><button class="alt small" data-tab="hands">الأيادي</button><button class="alt small" data-tab="carts">العربيات</button></div><div id="goods"></div></section>
+<div class="two three"><button class="alt small" data-tab="hands">الأيادي</button><button class="alt small" data-tab="carts">العربيات</button><button class="alt small" data-tab="tools">المساعدات</button></div><div id="goods"></div></section>
 <section class="pg" id="settings" hidden><h2>الإعدادات</h2><div class="cash">فلوسك: <span class="coins"></span></div><form id="gift"><label for="promo">عندك كود؟</label><div><input id="promo" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><button class="small">تفعيل</button></div><p id="giftmsg" role="status"></p></form><label class="row">الصوت<input type="checkbox" id="sfx"></label><label class="row">كلام الشخصية<input type="checkbox" id="talk"></label><label class="row">مستوى الصوت<input type="range" id="vol" min="0" max="100" step="5"></label><label class="row">اهتزاز الشاشة<input type="checkbox" id="quake"></label>
 <button class="big back" data-first>رجوع</button><button class="big small" id="wipe">امسح كل التقدّم والمشتريات</button></section>
-<section class="pg" id="lose" hidden><h1 id="lt">خسرت!</h1><p id="lmsg"></p><div class="cash">فلوسك: <span class="coins"></span></div><button class="big" id="retry" data-first>العب من جديد</button><button class="big alt small" id="paid" hidden>شوف الفاتورة</button><div class="two"><button class="alt small" data-market="hands">سوق الأيادي</button><button class="alt small" data-market="carts">سوق العربيات</button></div><button class="big alt small" id="tohome">القائمة الرئيسية</button></section>
+<section class="pg" id="lose" hidden><h1 id="lt">خسرت!</h1><p id="lmsg"></p><table id="gains" hidden></table><div class="cash">فلوسك: <span class="coins"></span></div><button class="big" id="retry" data-first>العب من جديد</button><button class="big alt small" id="sharend" hidden>شارك صورة برجك</button><button class="big alt small" id="paid" hidden>شوف الفاتورة</button><div class="two"><button class="alt small" data-market="hands">سوق الأيادي</button><button class="alt small" data-market="carts">سوق العربيات</button></div><button class="big alt small" id="tohome">القائمة الرئيسية</button></section>
 </div>
+<dialog id="snap" aria-label="صورة برجك"><img id="pic" alt="صورة برجك كامل"><p id="saymsg" role="status"></p><div class="acts"><button class="small" id="send" hidden>أرسلها</button><button class="small" id="savepic">نزّل الصورة</button><button class="small alt" id="unsnap">رجوع</button></div></dialog>
 <dialog id="slip" aria-labelledby="ft"><div id="slot"></div><div id="paper" tabindex="-1"><div id="in">
 <h2 id="ft">فاتورة المقاضي</h2><p class="c" id="date"></p>
 <p class="c">الأسعار بالريال</p><div id="lv"><b id="lname"></b><div id="bar"><i></i></div><span id="lnext"></span></div>
@@ -39,6 +42,8 @@
 <script src="js/store.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/feel.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/share.js"></script>
 <script src="js/codes.js"></script>
 <script src="js/cashier.js"></script>
 <script src="js/till.js"></script>
