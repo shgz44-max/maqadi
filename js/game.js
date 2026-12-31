@@ -15,7 +15,10 @@ for(const b of B)if(b.isStatic&&b.position.y<camY+420){Body.setStatic(b,false);B
 const quake=()=>!calm&&shop.shake;
 // a rolling item is a true ball until it settles, then gets a flat top so things can sit on it
 const body=(k,x,y,loose)=>{const o={friction:k.f.fr,frictionStatic:k.f.fr*1.7,frictionAir:k.f.air,restitution:k.f.b,density:.002*k.f.m,chamfer:{radius:Math.min(16,k.r||4)}};if(loose&&k.f.roll)delete o.chamfer;const b=loose&&k.f.roll?Bodies.circle(x,y,k.h/2,o):Bodies.rectangle(x,y,k.w,k.h,o);b.k=k;b.still=b.age=0;b.ax=b.ay=b.aa=0;return b};
-function drop(){if(!on||paused||!hook)return;const b=body(hook.k,hook.x,hook.y,true);Body.setVelocity(b,{x:hook.v*.04,y:0});if(b.k.f.roll)Body.setAngularVelocity(b,hook.v*.004);else Body.setInertia(b,b.inertia*2.2);if(!shop.taught){shop.taught=true;keep()}B.push(b);Composite.add(eng.world,b);hook=null;wait=.7;dropped++;snd(520,.12,260)}
+const GAP=.15; // seconds between letting go and holding the next item
+function drop(){if(!on||paused||!hook)return;let y=hook.y;// never start inside an item that is still falling
+for(const o of[...B].sort((a,b)=>b.position.y-a.position.y))if(!o.isStatic&&Math.abs(o.position.x-hook.x)<(o.k.w+hook.k.w)/2+4&&o.bounds.min.y<y+hook.k.h/2+2&&o.bounds.max.y>y-hook.k.h/2-2)y=o.bounds.min.y-hook.k.h/2-3;
+const b=body(hook.k,hook.x,y,true);Body.setVelocity(b,{x:hook.v*.04,y:0});if(b.k.f.roll)Body.setAngularVelocity(b,hook.v*.004);else Body.setInertia(b,b.inertia*2.2);if(!shop.taught){shop.taught=true;keep()}B.push(b);Composite.add(eng.world,b);hook=null;wait=GAP;if(live.magnet>0&&--pulls<1)live.magnet=Math.min(live.magnet,.9);dropped++;snd(520,.12,260)}
 function lock(b){if(b.k.f.roll&&b.circleRadius){Composite.remove(eng.world,b);const n=body(b.k,b.position.x,b.position.y);n.hit=true;B[B.indexOf(b)]=n;Composite.add(eng.world,n);b=n}const q=Math.round(b.angle/(PI/2))*PI/2;if(Math.abs(b.angle-q)<.3)Body.setAngle(b,q);Body.setStatic(b,true);b.locked=clock;score++;bill+=b.k.p;if(score==5&&!shop.coins)note('«إنهاء» يعطيك فلوسك',2.6);if(nap>0&&!--nap)showTools();fillOrder(b.k);if(b.k.gold)puff(b.position.x,b.position.y,50,['#ffd24a','#fffbe0','#e0a020'],320,160);if(score>best){best=score;try{localStorage.maqadiBest=best}catch{}}if(score%10==0){note(`${cnt(score)}، يا وحش!`,2);say('ten');for(const x of[-90,0,90])puff(x,b.position.y-60,34,['#ffd21f','#c8202f','#0f8a5f','#5b3fc4','#ff8fb8'],330,150)}save();puff(b.position.x,b.position.y,26,['#ffd21f','#0f8a5f','#fff',b.k.c],230);F.push({x:b.position.x,y:b.position.y-20,l:1.1,t:'+'+sar(b.k.p)});snd(660,.09,660,'square',.05);snd(500+Math.min(score,30)*12,.25,1000+Math.min(score,30)*16)}
 function jolt(d){const s=(.4+.75*hard())*Math.sqrt(grav);if(quake())shake=9;snd(95,.22,45,'square',.13);puff(d<0?FX:RX,FLOOR,16,['#ffd21f','#8a6a58','#fff'],170,90);
 for(const b of B)if(!b.isStatic&&b.hit){Body.setVelocity(b,{x:b.velocity.x+d*R(1.9,1)*s,y:b.velocity.y-R(2.8,1.8)*s});Body.setAngularVelocity(b,b.angularVelocity+d*R(.03,.008)*s);puff(b.position.x,b.position.y+b.k.h/2,5,[b.k.c,'#f3dfb8'],110)}}
@@ -23,8 +26,9 @@ for(const b of B)if(!b.isStatic&&b.hit){Body.setVelocity(b,{x:b.velocity.x+d*R(1
 const reach=()=>Math.min(260,W/2/Z-32),handX=()=>{const a=reach(),m=Math.max(0,W/2/Z-32-a);return Math.max(-m,Math.min(m,topX))+Math.sin(phase)*a};
 function step(dt){clock+=dt;const sp=on?190:110;dist+=sp*dt;
 if(on){
- if(!hook){wait-=dt;if(wait<=0){const k=pick(),i=idx(k);last=i;if(HINTS[i]&&!shop.met.includes(i)&&noteT<=0&&!bump){note(HINTS[i],2);shop.met=[...shop.met,i];keep()}hook={k,x:0,y:0,v:0};}}
- const w=shop.taught?(1.1+hard()*1.1)*(1.05-.05*(hook?hook.k.f.m:1))*(live.clock>0?.42:1):.8;if(shop.taught&&!order)newOrder();phase+=w*dt;hand.y+=(peak-185-hand.y)*.1;hand.off+=((hook?0:95)-hand.off)*(hook?.13:.07);hand.g+=((hook?1:0)-hand.g)*.3;
+ if(!hook){wait-=dt;if(wait<=0&&B.filter(b=>!b.isStatic&&!b.hit).length<2){ // two in the air at most
+const k=pick(),i=idx(k);last=i;if(HINTS[i]&&!shop.met.includes(i)&&noteT<=0&&!bump){note(HINTS[i],2);shop.met=[...shop.met,i];keep()}hook={k,x:0,y:0,v:0};}}
+ const w=shop.taught?(1.1+hard()*1.1)*(1.05-.05*(hook?hook.k.f.m:1))*(live.clock>0?.42:1):.8;if(shop.taught&&!order)newOrder();phase+=w*dt;hand.y+=(peak-185-hand.y)*.1;hand.off+=((hook?0:95)-hand.off)*(hook?.08:.25);hand.g+=((hook?1:0)-hand.g)*.3;
  if(hook){hook.v=Math.cos(phase)*reach()*w/60;hook.x=handX();hook.y=hand.y-hand.off;hand.h=hook.k.h;}
  if(shop.taught&&!bump&&(bumpT-=dt)<=0){bump={x:460,f:0,r:0};note('مطب!',1.9,true);say('bump');snd(880,.1);setTimeout(()=>on&&snd(880,.1),170)}}
 if(bump){bump.x-=sp*dt;if(!bump.f&&bump.x<FX){bump.f=1;jolt(-1)}if(!bump.r&&bump.x<RX){bump.r=1;jolt(1)}if(bump.x<-900){bump=null;bumpT=R(9,6)-4*hard()}}
